@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ordem Paranormal 2 — Gerador de Personagem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Oswald:wght@400;600;700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0b0c;
+      --bg-panel: #141416;
+      --accent: #d93829;
+      --accent-dim: rgba(217, 56, 41, 0.25);
+      --accent-glow: rgba(217, 56, 41, 0.45);
+      --text-main: #f2f0ec;
+      --text-muted: #9a968e;
+      --border-line: #d93829;
+    }
+
+    body[data-class="Executor"] {
+      --accent: #d93829;
+      --accent-dim: rgba(217, 56, 41, 0.22);
+      --accent-glow: rgba(217, 56, 41, 0.45);
+    }
+
+    body[data-class="Vigilante"] {
+      --accent: #529e38;
+      --accent-dim: rgba(82, 158, 56, 0.22);
+      --accent-glow: rgba(82, 158, 56, 0.45);
+    }
+
+    body[data-class="Analista"] {
+      --accent: #2c7bb6;
+      --accent-dim: rgba(44, 123, 182, 0.22);
+      --accent-glow: rgba(44, 123, 182, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 45%, var(--accent-dim) 0%, transparent 55%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px);
+      color: var(--text-main);
+      font-family: 'Roboto Condensed', sans-serif;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.4s ease;
+    }
+
+    /* Barra de Controle Superior */
+    .toolbar {
+      width: 100%;
+      max-width: 1220px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: #121214;
+      border: 1px solid #2a2a2e;
+      padding: 10px 16px;
+    }
+
+    .pool-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      position: relative;
+      background: #1c1c20;
+      border-left: 3px solid var(--accent);
+      padding: 4px 10px;
+    }
+
+    .badge.has-tooltip {
+      cursor: help;
+    }
+
+    .badge strong {
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+
+    .badge.error {
+      border-left-color: #ff4d4d;
+      background: rgba(255, 77, 77, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #1c1c20;
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      padding: 6px 14px;
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent);
+      color: #0b0b0c;
+      font-weight: 700;
+    }
+
+    button.btn-subtle {
+      border-color: #3a3a42;
+      color: var(--text-muted);
+    }
+
+    button.btn-subtle:hover {
+      border-color: var(--accent);
+      color: #0b0b0c;
+    }
+
+    button.btn-danger {
+      border-color: #8f2d24;
+      color: #e58a80;
+    }
+
+    button.btn-danger:hover {
+      background: #d93829;
+      border-color: #d93829;
+      color: #0b0b0c;
+    }
+
+    /* Moldura Principal Estilo Ficha */
+    .sheet-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1220px;
+      background: linear-gradient(180deg, rgba(16,16,18,0.96) 0%, rgba(10,10,12,0.98) 100%);
+      border: 2px solid var(--accent);
+      padding: 32px 36px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85), inset 0 0 35px rgba(0,0,0,0.8);
+      transition: border-color 0.35s ease;
+    }
+
+    .sheet-frame::before, .sheet-frame::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed var(--accent);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 36px;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 960px) {
+      .sheet-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Faixas de Título */
+    .ribbon-title {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0b0c;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 1.5px;
+      padding: 3px 16px;
+      text-transform: uppercase;
+      transform: rotate(-4deg);
+      margin-bottom: 14px;
+      box-shadow: 3px 3px 0px rgba(0,0,0,0.6);
+      transition: background 0.35s ease;
+    }
+
+    .ribbon-flat {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0b0c;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 1.2px;
+      padding: 3px 14px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      transition: background 0.35s ease;
+    }
+
+    /* Nome do Personagem */
+    .name-input-wrap {
+      margin-bottom: 18px;
+    }
+
+    .char-name {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      color: var(--accent);
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      outline: none;
+      text-shadow: 0 0 18px var(--accent-glow);
+      transition: color 0.35s ease;
+    }
+
+    .char-name::placeholder {
+      color: var(--accent);
+      opacity: 0.4;
+    }
+
+    /* Atributos */
+    .attributes-section {
+      display: flex;
+      align-items: flex-start;
+      gap: 22px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .attr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .attr-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .attr-row:nth-child(2) { margin-left: 16px; }
+    .attr-row:nth-child(3) { margin-left: 4px; }
+
+    .attr-label {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      min-width: 125px;
+      text-align: right;
+    }
+
+    .attr-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #18181b;
+      border: 1px solid #3a3a40;
+      color: var(--text-main);
+    }
+
+    .step-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #000;
+    }
+
+    /* Ícones Geométricos dos Dados */
+    .die-shape {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: #0b0b0c;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      position: relative;
+      transition: background 0.35s ease, transform 0.15s ease;
+    }
+
+    .die-shape.small {
+      width: 22px;
+      height: 22px;
+      font-size: 0.74rem;
+    }
+
+    .die-4 {
+      clip-path: polygon(50% 4%, 4% 92%, 96% 92%);
+      padding-top: 6px;
+    }
+    .die-6 {
+      border-radius: 3px;
+    }
+    .die-8 {
+      clip-path: polygon(50% 0%, 96% 50%, 50% 100%, 4% 50%);
+    }
+    .die-10 {
+      clip-path: polygon(50% 0%, 95% 38%, 80% 96%, 20% 96%, 5% 38%);
+    }
+    .die-12 {
+      clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    }
+
+    /* Lista de Perícias */
+    .skills-header-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 10px;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .skill-row {
+      display: grid;
+      grid-template-columns: 42px 158px 26px 16px 26px 64px auto;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 2px;
+      transition: background 0.15s;
+    }
+
+    .skill-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .skill-arrows {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      user-select: none;
+    }
+
+    .arrow-btn {
+      width: 18px;
+      height: 20px;
+      padding: 0;
+      background: #18181b;
+      border: 1px solid #323238;
+      color: var(--text-muted);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .arrow-btn:hover {
+      background: var(--accent);
+      color: #0b0b0c;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .skill-name {
+      text-align: left;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding-left: 4px;
+      color: #e4e1da;
+    }
+
+    .skill-plus {
+      color: var(--accent);
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .skill-attr-tag {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .skill-cost-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.4px;
+    }
+
+    /* Coluna Direita: Classe, Nível, PV/PD e Habilidades */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .class-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .class-select, .level-select {
+      background: var(--accent);
+      color: #0b0b0c;
+      border: none;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .class-select option, .level-select option {
+      background: #141416;
+      color: #f2f0ec;
+    }
+
+    .level-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2px 8px 2px 10px;
+    }
+
+    .level-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+
+    .level-select {
+      padding: 2px 6px;
+      font-size: 1rem;
+    }
+
+    /* PV e PD */
+    .vitals-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .vital-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vital-tag {
+      position: relative;
+      background: var(--accent);
+      color: #0b0b0c;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      padding: 3px 10px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: help;
+      transition: background 0.35s ease;
+    }
+
+    .vital-tag span.val {
+      background: #0b0b0c;
+      color: var(--text-main);
+      padding: 1px 7px;
+      font-size: 1.1rem;
+    }
+
+    .calc-tooltip {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      background: #18181c;
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      font-family: 'Roboto Condensed', sans-serif;
+      font-weight: 400;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      z-index: 30;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.85);
+      transition: opacity 0.2s ease 0s, visibility 0s linear 0.2s;
+      pointer-events: none;
+    }
+
+    .calc-tooltip.bottom {
+      bottom: auto;
+      top: calc(100% + 10px);
+    }
+
+    .calc-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 18px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: var(--accent) transparent transparent transparent;
+    }
+
+    .calc-tooltip.bottom::after {
+      top: auto;
+      bottom: 100%;
+      border-color: transparent transparent var(--accent) transparent;
+    }
+
+    .vital-tag:hover .calc-tooltip,
+    .badge.has-tooltip:hover .calc-tooltip {
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 1s, 1s;
+    }
+
+    .vital-tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .vital-resource-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .vital-resource-bar strong {
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+
+    .pip-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 10px);
+      gap: 4px;
+    }
+
+    .pip {
+      width: 10px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+
+    .pip.active {
+      background: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 6px rgba(255,255,255,0.6);
+    }
+
+    /* Caixa de Habilidade da Classe e Habilidades Customizadas */
+    .ability-card {
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 3px solid var(--accent);
+      padding: 14px 18px;
+    }
+
+    .ability-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ability-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ability-actions button {
+      padding: 3px 9px;
+      font-size: 0.75rem;
+    }
+
+    .ability-desc {
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #dedad2;
+    }
+
+    .ability-desc ul {
+      margin-top: 8px;
+      padding-left: 18px;
+    }
+
+    .ability-desc li {
+      margin-bottom: 6px;
+    }
+
+    .ability-desc strong,
+    .ability-desc b,
+    .highlight {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tracker-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tracker-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tracker-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .tracker-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .impeto-slot {
+      min-width: 28px;
+      height: 18px;
+      padding: 0 6px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--text-main);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .impeto-slot.filled {
+      background: var(--accent);
+      color: #0b0b0c;
+      font-weight: 700;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .tracker-notes {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-left: auto;
+    }
+
+    .bonus-die-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--accent);
+      cursor: pointer;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      user-select: none;
+    }
+
+    .bonus-die-toggle.active {
+      background: var(--accent);
+      color: #0b0b0c;
+      font-weight: 700;
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Editor de Nova / Editar Habilidade */
+    .custom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .editor-panel {
+      background: #121215;
+      border: 1px solid var(--accent);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .editor-panel-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 6px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .text-input, .number-input {
+      background: #19191e;
+      border: 1px solid #32323a;
+      color: var(--text-main);
+      font-family: 'Roboto Condensed', sans-serif;
+      font-size: 0.95rem;
+      padding: 7px 10px;
+      outline: none;
+    }
+
+    .text-input:focus, .number-input:focus {
+      border-color: var(--accent);
+    }
+
+    .rte-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #18181d;
+      border: 1px solid #2e2e36;
+      border-bottom: none;
+      padding: 6px;
+    }
+
+    .rte-toolbar button {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
+    .rte-editor {
+      min-height: 90px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #19191e;
+      border: 1px solid #32323a;
+      color: var(--text-main);
+      padding: 9px 11px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      outline: none;
+    }
+
+    .rte-editor:focus {
+      border-color: var(--accent);
+    }
+
+    .rte-editor strong, .rte-editor b {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .rte-editor ul {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+
+    .bar-config-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.7fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .bar-config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bar-text-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #16161b;
+      border: 1px solid #2a2a32;
+      padding: 10px 12px;
+    }
+
+    .bar-text-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: #dedad2;
+    }
+
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body data-class="Executor">
+
+  <!-- Barra Superior de Controle e Exportação/Importação -->
+  <div class="toolbar">
+    <div class="pool-badges">
+      <div class="badge" id="badge-attr">
+        Pontos de Atributo: <strong id="attr-points-left">5</strong> / 5
+      </div>
+      <div class="badge has-tooltip" id="badge-skill">
+        Pontos de Perícia: <strong id="skill-points-left">6</strong> / <strong id="skill-points-total">6</strong>
+        <div class="calc-tooltip bottom" id="skill-points-tooltip"></div>
+      </div>
+      <div class="badge has-tooltip" id="badge-resource">
+        Pontos de Recurso: <strong id="resource-points-left">4</strong> / <strong id="resource-points-total">4</strong>
+        <div class="calc-tooltip bottom" id="resource-points-tooltip"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" onclick="resetCharacter()">Resetar Ficha</button>
+      <button type="button" onclick="exportJSON()">Exportar JSON</button>
+      <button type="button" onclick="document.getElementById('import-file').click()">Importar JSON</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </div>
+  </div>
+
+  <!-- Ficha Principal -->
+  <main class="sheet-frame">
+    <div class="sheet-grid">
+
+      <!-- COLUNA ESQUERDA: Nome, Atributos e Perícias -->
+      <div>
+        <div class="name-input-wrap">
+          <input type="text" id="char-name" class="char-name" placeholder="NOME DO AGENTE" value="" oninput="updateStateName(this.value)" />
+        </div>
+
+        <div class="attributes-section">
+          <div>
+            <div class="ribbon-title">ATRIBUTOS</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); max-width: 155px;">
+              Custo: d4 (0), d6 (1), d8 (2), d10 (3), d12 (4)
+            </div>
+          </div>
+
+          <div class="attr-list" id="attributes-container"></div>
+        </div>
+
+        <div>
+          <div class="ribbon-title">PERÍCIAS</div>
+          <span class="skills-header-note">
+            Custo: d4 (0), d6 (1), d8 (2), d10 (3), d12 (4) • Máx: d12
+          </span>
+          <div class="skills-list" id="skills-container"></div>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA: Classe, Nível, PV/PD e Habilidades -->
+      <div class="right-col">
+        <div class="class-header">
+          <select id="class-select" class="class-select" onchange="changeClass(this.value)">
+            <option value="Executor">EXECUTOR</option>
+            <option value="Analista">ANALISTA</option>
+            <option value="Vigilante">VIGILANTE</option>
+          </select>
+
+          <div class="level-wrap">
+            <span class="level-label">NÍVEL</span>
+            <select id="level-select" class="level-select" onchange="changeLevel(Number(this.value))"></select>
+          </div>
+        </div>
+
+        <!-- PV e PD -->
+        <div class="vitals-row">
+          <div class="vital-box" id="pv-box">
+            <div class="vital-tag">
+              <span>PV</span>
+              <span class="val" id="pv-value">5</span>
+              <div class="calc-tooltip" id="pv-tooltip"></div>
+            </div>
+            <div class="vital-tracks">
+              <div class="vital-resource-bar">
+                <button type="button" class="arrow-btn" onclick="stepVitalResource('pv', -1)" title="Remover 1 Ponto de Recurso de PV">&lt;</button>
+                <button type="button" class="arrow-btn" onclick="stepVitalResource('pv', 1)" title="Alocar 1 Ponto de Recurso em PV">&gt;</button>
+                <span>Recurso: <strong id="pv-resource-val">+0</strong></span>
+              </div>
+              <div class="pip-grid" id="pv-pips"></div>
+            </div>
+          </div>
+
+          <div class="vital-box" id="pd-box">
+            <div class="vital-tag">
+              <span>PD</span>
+              <span class="val" id="pd-value">5</span>
+              <div class="calc-tooltip" id="pd-tooltip"></div>
+            </div>
+            <div class="vital-tracks">
+              <div class="vital-resource-bar">
+                <button type="button" class="arrow-btn" onclick="stepVitalResource('pd', -1)" title="Remover 1 Ponto de Recurso de PD">&lt;</button>
+                <button type="button" class="arrow-btn" onclick="stepVitalResource('pd', 1)" title="Alocar 1 Ponto de Recurso em PD">&gt;</button>
+                <span>Recurso: <strong id="pd-resource-val">+0</strong></span>
+              </div>
+              <div class="pip-grid" id="pd-pips"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Habilidade da Classe -->
+        <div class="ability-card" id="class-ability-container"></div>
+
+        <!-- Habilidades Customizadas e Editor -->
+        <div class="custom-section">
+          <div id="custom-abilities-list"></div>
+
+          <div>
+            <button type="button" id="toggle-editor-btn" onclick="toggleEditorForm()">+ Nova Habilidade</button>
+          </div>
+
+          <div class="editor-panel" id="ability-editor-panel" style="display: none;">
+            <div class="editor-panel-title" id="editor-panel-heading">Criar Habilidade</div>
+
+            <div class="field-group">
+              <label class="field-label" for="custom-title-input">Título</label>
+              <input type="text" id="custom-title-input" class="text-input" placeholder="Ex: Golpe Certeiro" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Descrição</label>
+              <div class="rte-toolbar">
+                <button type="button" onmousedown="event.preventDefault(); formatDesc('bold')" title="Negrito (cor de destaque)">Negrito</button>
+                <button type="button" onmousedown="event.preventDefault(); formatDesc('insertUnorderedList')" title="Lista em pontos">• Lista</button>
+              </div>
+              <div id="custom-desc-editor" class="rte-editor" contenteditable="true" data-placeholder="Digite a descrição da habilidade..."></div>
+            </div>
+
+            <div class="bar-config-grid">
+              <div class="field-group">
+                <label class="field-label" for="custom-bar-name">Nome da Barra / Botões</label>
+                <input type="text" id="custom-bar-name" class="text-input" placeholder="Ex: Carga / Fúria" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="custom-bar-count">Quantidade de Barras</label>
+                <input type="number" id="custom-bar-count" class="number-input" min="0" max="20" value="3" />
+              </div>
+            </div>
+
+            <div class="bar-text-options">
+              <div class="bar-text-item">
+                <div class="checkbox-row">
+                  <label>
+                    <input type="checkbox" id="custom-text-normal" onchange="toggleBarTextField('normal')" />
+                    Habilitar texto dentro da barra (não ativada)
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  id="custom-text-normal-content"
+                  class="text-input"
+                  placeholder="Conteúdo do texto dentro da barra (não ativada)"
+                  style="display: none;"
+                />
+              </div>
+
+              <div class="bar-text-item">
+                <div class="checkbox-row">
+                  <label>
+                    <input type="checkbox" id="custom-text-selected" onchange="toggleBarTextField('selected')" />
+                    Habilitar texto dentro da barra (ativada)
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  id="custom-text-selected-content"
+                  class="text-input"
+                  placeholder="Conteúdo do texto dentro da barra (ativada)"
+                  style="display: none;"
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="custom-bar-notes">Notas</label>
+              <input type="text" id="custom-bar-notes" class="text-input" placeholder="Ex: Reseta a cada cena" />
+            </div>
+
+            <div class="editor-footer">
+              <button type="button" class="btn-subtle" onclick="cancelEditorForm()">Cancelar</button>
+              <button type="button" onclick="saveCustomAbility()">Salvar Habilidade</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const DICE_STEPS = [4, 6, 8, 10, 12];
+    const DIE_COSTS = { 4: 0, 6: 1, 8: 2, 10: 3, 12: 4 };
+    const MAX_ATTR_POINTS = 5;
+
+    const SKILLS_DATA = [
+      { id: "acrobacia", name: "Acrobacia", attr: "fisico", attrLabel: "FÍSICO" },
+      { id: "aptidao", name: "Aptidão (Humanas)", attr: "mente", attrLabel: "MENTE" },
+      { id: "atletismo", name: "Atletismo", attr: "fisico", attrLabel: "FÍSICO" },
+      { id: "crime", name: "Crime", attr: "fisico", attrLabel: "FÍSICO" },
+      { id: "disciplina", name: "Disciplina", attr: "emocao", attrLabel: "EMOÇÃO" },
+      { id: "enganacao", name: "Enganação", attr: "emocao", attrLabel: "EMOÇÃO" },
+      { id: "furtividade", name: "Furtividade", attr: "fisico", attrLabel: "FÍSICO" },
+      { id: "intimidar", name: "Intimidar", attr: "emocao", attrLabel: "EMOÇÃO" },
+      { id: "intuicao", name: "Intuição", attr: "emocao", attrLabel: "EMOÇÃO" },
+      { id: "luta", name: "Luta", attr: "fisico", attrLabel: "FÍSICO" },
+      { id: "maquinas", name: "Máquinas", attr: "mente", attrLabel: "MENTE" },
+      { id: "medicina", name: "Medicina", attr: "mente", attrLabel: "MENTE" },
+      { id: "ocultismo", name: "Ocultismo", attr: "mente", attrLabel: "MENTE" },
+      { id: "percepcao", name: "Percepção", attr: "mente", attrLabel: "MENTE" },
+      { id: "persuasao", name: "Persuasão", attr: "emocao", attrLabel: "EMOÇÃO" },
+      { id: "pesquisar", name: "Pesquisar", attr: "mente", attrLabel: "MENTE" },
+      { id: "pontaria", name: "Pontaria", attr: "fisico", attrLabel: "FÍSICO" },
+      { id: "sobrevivencia", name: "Sobrevivência", attr: "mente", attrLabel: "MENTE" },
+      { id: "tecnologia", name: "Tecnologia", attr: "mente", attrLabel: "MENTE" },
+      { id: "vigor", name: "Vigor", attr: "fisico", attrLabel: "FÍSICO" }
+    ];
+
+    const CLASSES_INFO = {
+      Executor: {
+        abilityName: "ÍMPETO",
+        description: `
+          <p>Você possui uma barra de ímpeto com três espaços. Sempre que <span class="highlight">falha</span> em um teste, você preenche um espaço na barra.</p>
+          <p style="margin-top:8px;">Você pode apagar espaços preenchidos para:</p>
+          <ul>
+            <li><span class="highlight">1 energia:</span> receber <span class="highlight">+d4</span> em um teste.</li>
+            <li><span class="highlight">3 energias:</span> aumentar um atributo em um passo (<span class="highlight">d4 para d6, d6 para d8, d8 para d10, etc.</span>) até o fim da cena.</li>
+          </ul>
+        `
+      },
+      Analista: {
+        abilityName: "AVALIAÇÃO",
+        description: `
+          <p>Você pode gastar <span class="highlight">uma ação e 2 PD</span> para observar um ser ou um ambiente. Você recebe <span class="highlight">2d4</span> que pode usar em testes relativos àquele ser ou ambiente (você pode usá-los como quiser, recebendo <span class="highlight">+2d4</span> em um teste ou <span class="highlight">+1d4</span> em dois testes).</p>
+          <p style="margin-top:8px;">Você não pode acumular mais do que dois dados bônus por esta habilidade.</p>
+        `
+      },
+      Vigilante: {
+        abilityName: "PRONTIDÃO",
+        description: `
+          <p>No início de qualquer conflito, você pode gastar <span class="highlight">3 PD</span>. Se fizer isso, <span class="highlight">ganha uma rodada na qual pode agir antes dos demais personagens e NPCs</span>.</p>
+        `
+      }
+    };
+
+    function createDefaultState() {
+      const skills = {};
+      SKILLS_DATA.forEach(s => { skills[s.id] = 4; });
+      return {
+        name: "",
+        characterClass: "Executor",
+        level: 1,
+        attributes: {
+          fisico: 4,
+          mente: 4,
+          emocao: 4
+        },
+        skills,
+        resourceAllocation: {
+          pv: 0,
+          pd: 0
+        },
+        currentPV: 5,
+        currentPD: 5,
+        abilityState: {
+          impetoSlots: [false, false, false],
+          avaliacaoDice: [false, false],
+          prontidaoUsed: false
+        },
+        customAbilities: []
+      };
+    }
+
+    let state = createDefaultState();
+    let editingAbilityId = null;
+
+    function populateLevelSelect() {
+      const select = document.getElementById("level-select");
+      select.innerHTML = "";
+      for (let lvl = 1; lvl <= 20; lvl++) {
+        const opt = document.createElement("option");
+        opt.value = lvl;
+        opt.textContent = lvl;
+        select.appendChild(opt);
+      }
+    }
+
+    function getSpentAttrPoints() {
+      return (
+        DIE_COSTS[state.attributes.fisico] +
+        DIE_COSTS[state.attributes.mente] +
+        DIE_COSTS[state.attributes.emocao]
+      );
+    }
+
+    function getMaxSkillPoints() {
+      return state.attributes.mente + (2 * state.level);
+    }
+
+    function getSpentSkillPoints() {
+      return Object.values(state.skills).reduce((sum, val) => sum + DIE_COSTS[val], 0);
+    }
+
+    function getMaxResourcePoints() {
+      return 4 * state.level;
+    }
+
+    function getSpentResourcePoints() {
+      const pvRes = Math.max(0, Number(state.resourceAllocation?.pv) || 0);
+      const pdRes = Math.max(0, Number(state.resourceAllocation?.pd) || 0);
+      return pvRes + pdRes;
+    }
+
+    function calcMaxPV() {
+      const pvRes = Math.max(0, Number(state.resourceAllocation?.pv) || 0);
+      return state.attributes.fisico + state.level + pvRes;
+    }
+
+    function calcMaxPD() {
+      const pdRes = Math.max(0, Number(state.resourceAllocation?.pd) || 0);
+      return state.attributes.emocao + state.level + pdRes;
+    }
+
+    function syncVitalsWithMax(oldMaxPV, oldMaxPD) {
+      const newMaxPV = calcMaxPV();
+      const newMaxPD = calcMaxPD();
+
+      if (state.currentPV === oldMaxPV || state.currentPV > newMaxPV) {
+        state.currentPV = newMaxPV;
+      }
+      if (state.currentPV < 0) state.currentPV = 0;
+
+      if (state.currentPD === oldMaxPD || state.currentPD > newMaxPD) {
+        state.currentPD = newMaxPD;
+      }
+      if (state.currentPD < 0) state.currentPD = 0;
+    }
+
+    function updateStateName(val) {
+      state.name = val;
+    }
+
+    function changeClass(newClass) {
+      state.characterClass = newClass;
+      document.body.setAttribute("data-class", newClass);
+      renderAbility();
+    }
+
+    function changeLevel(newLevel) {
+      const oldMaxPV = calcMaxPV();
+      const oldMaxPD = calcMaxPD();
+      state.level = Math.min(20, Math.max(1, Number(newLevel) || 1));
+      syncVitalsWithMax(oldMaxPV, oldMaxPD);
+      renderAll();
+    }
+
+    function stepVitalResource(vitalKey, delta) {
+      if (!state.resourceAllocation) {
+        state.resourceAllocation = { pv: 0, pd: 0 };
+      }
+      const currentRes = Math.max(0, Number(state.resourceAllocation[vitalKey]) || 0);
+      if (delta < 0) {
+        if (currentRes <= 0) return;
+        const oldMaxPV = calcMaxPV();
+        const oldMaxPD = calcMaxPD();
+        state.resourceAllocation[vitalKey] = currentRes - 1;
+        syncVitalsWithMax(oldMaxPV, oldMaxPD);
+        renderAll();
+      } else if (delta > 0) {
+        const remaining = getMaxResourcePoints() - getSpentResourcePoints();
+        if (remaining <= 0) return;
+        const oldMaxPV = calcMaxPV();
+        const oldMaxPD = calcMaxPD();
+        state.resourceAllocation[vitalKey] = currentRes + 1;
+        syncVitalsWithMax(oldMaxPV, oldMaxPD);
+        renderAll();
+      }
+    }
+
+    function adjustAttribute(attrKey, delta) {
+      const currentVal = state.attributes[attrKey];
+      const idx = DICE_STEPS.indexOf(currentVal);
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= DICE_STEPS.length) return;
+
+      const nextVal = DICE_STEPS[nextIdx];
+      const diff = DIE_COSTS[nextVal] - DIE_COSTS[currentVal];
+      if (getSpentAttrPoints() + diff > MAX_ATTR_POINTS) return;
+
+      const oldMaxPV = calcMaxPV();
+      const oldMaxPD = calcMaxPD();
+
+      state.attributes[attrKey] = nextVal;
+      syncVitalsWithMax(oldMaxPV, oldMaxPD);
+
+      renderAll();
+    }
+
+    function stepSkill(skillId, direction) {
+      const currentVal = state.skills[skillId];
+      const currentIdx = DICE_STEPS.indexOf(currentVal);
+      const currentCost = DIE_COSTS[currentVal];
+      const remainingPoints = getMaxSkillPoints() - getSpentSkillPoints();
+
+      let candidateIdx = currentIdx + direction;
+      while (candidateIdx >= 0 && candidateIdx < DICE_STEPS.length) {
+        const candidateDie = DICE_STEPS[candidateIdx];
+        const neededExtra = DIE_COSTS[candidateDie] - currentCost;
+        if (neededExtra <= remainingPoints) {
+          const oldMaxPV = calcMaxPV();
+          const oldMaxPD = calcMaxPD();
+
+          state.skills[skillId] = candidateDie;
+          syncVitalsWithMax(oldMaxPV, oldMaxPD);
+
+          renderAll();
+          return;
+        }
+        candidateIdx += direction;
+      }
+    }
+
+    function renderAttributes() {
+      const container = document.getElementById("attributes-container");
+      const defs = [
+        { key: "fisico", label: "FÍSICO" },
+        { key: "mente", label: "MENTE" },
+        { key: "emocao", label: "EMOÇÃO" }
+      ];
+
+      container.innerHTML = defs.map(item => {
+        const val = state.attributes[item.key];
+        return `
+          <div class="attr-row">
+            <span class="attr-label">${item.label}</span>
+            <div class="attr-controls">
+              <button type="button" class="step-btn" onclick="adjustAttribute('${item.key}', -1)" title="Diminuir atributo">-</button>
+              <div class="die-shape die-${val}" title="d${val} (Custo: ${DIE_COSTS[val]} pts)">${val}</div>
+              <button type="button" class="step-btn" onclick="adjustAttribute('${item.key}', 1)" title="Aumentar atributo">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSkills() {
+      const container = document.getElementById("skills-container");
+      container.innerHTML = SKILLS_DATA.map(skill => {
+        const sVal = state.skills[skill.id];
+        const aVal = state.attributes[skill.attr];
+        const cost = DIE_COSTS[sVal];
+        return `
+          <div class="skill-row">
+            <div class="skill-arrows">
+              <button type="button" class="arrow-btn" onclick="stepSkill('${skill.id}', -1)" title="Diminuir dado">&lt;</button>
+              <button type="button" class="arrow-btn" onclick="stepSkill('${skill.id}', 1)" title="Aumentar dado">&gt;</button>
+            </div>
+            <span class="skill-name">${skill.name}</span>
+            <span class="die-shape small die-${sVal}" title="Perícia d${sVal} (Custo: ${cost})">${sVal}</span>
+            <span class="skill-plus">+</span>
+            <span class="die-shape small die-${aVal}" title="${skill.attrLabel}: d${aVal}">${aVal}</span>
+            <span class="skill-attr-tag">${skill.attrLabel}</span>
+            <span class="skill-cost-tag">${cost > 0 ? `(${cost}pt)` : ''}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderVitals() {
+      const maxPV = calcMaxPV();
+      const maxPD = calcMaxPD();
+      const pvRes = Math.max(0, Number(state.resourceAllocation?.pv) || 0);
+      const pdRes = Math.max(0, Number(state.resourceAllocation?.pd) || 0);
+
+      document.getElementById("pv-value").textContent = maxPV;
+      document.getElementById("pd-value").textContent = maxPD;
+      document.getElementById("pv-resource-val").textContent = `+${pvRes}`;
+      document.getElementById("pd-resource-val").textContent = `+${pdRes}`;
+
+      document.getElementById("pv-tooltip").textContent =
+        `Físico (d${state.attributes.fisico} = ${state.attributes.fisico}) + Nível (${state.level}) + Recurso PV (${pvRes}) = ${maxPV} PV`;
+
+      document.getElementById("pd-tooltip").textContent =
+        `Emoção (d${state.attributes.emocao} = ${state.attributes.emocao}) + Nível (${state.level}) + Recurso PD (${pdRes}) = ${maxPD} PD`;
+
+      const pvPips = document.getElementById("pv-pips");
+      pvPips.innerHTML = "";
+      for (let i = 1; i <= maxPV; i++) {
+        const pip = document.createElement("div");
+        pip.className = "pip" + (i <= state.currentPV ? " active" : "");
+        pip.title = `PV: ${i}/${maxPV}`;
+        pip.onclick = () => {
+          state.currentPV = (state.currentPV === i) ? i - 1 : i;
+          renderVitals();
+        };
+        pvPips.appendChild(pip);
+      }
+
+      const pdPips = document.getElementById("pd-pips");
+      pdPips.innerHTML = "";
+      for (let i = 1; i <= maxPD; i++) {
+        const pip = document.createElement("div");
+        pip.className = "pip" + (i <= state.currentPD ? " active" : "");
+        pip.title = `PD: ${i}/${maxPD}`;
+        pip.onclick = () => {
+          state.currentPD = (state.currentPD === i) ? i - 1 : i;
+          renderVitals();
+        };
+        pdPips.appendChild(pip);
+      }
+    }
+
+    function toggleImpeto(idx) {
+      state.abilityState.impetoSlots[idx] = !state.abilityState.impetoSlots[idx];
+      renderAbility();
+    }
+
+    function toggleAvaliacao(idx) {
+      state.abilityState.avaliacaoDice[idx] = !state.abilityState.avaliacaoDice[idx];
+      renderAbility();
+    }
+
+    function toggleProntidao() {
+      state.abilityState.prontidaoUsed = !state.abilityState.prontidaoUsed;
+      renderAbility();
+    }
+
+    function renderAbility() {
+      const container = document.getElementById("class-ability-container");
+      const info = CLASSES_INFO[state.characterClass];
+
+      let trackerHTML = "";
+      if (state.characterClass === "Executor") {
+        const slots = state.abilityState.impetoSlots.map((filled, i) => `
+          <div class="impeto-slot ${filled ? 'filled' : ''}" onclick="toggleImpeto(${i})" title="Clique para preencher/apagar espaço de Ímpeto"></div>
+        `).join("");
+        trackerHTML = `
+          <div class="tracker-box">
+            <div class="tracker-left">
+              <span class="tracker-name">BARRA DE ÍMPETO:</span>
+              <div class="tracker-bars">${slots}</div>
+            </div>
+            <span class="tracker-notes">(Clique nos espaços para marcar/gastar)</span>
+          </div>
+        `;
+      } else if (state.characterClass === "Analista") {
+        const dice = state.abilityState.avaliacaoDice.map((active, i) => `
+          <div class="bonus-die-toggle ${active ? 'active' : ''}" onclick="toggleAvaliacao(${i})">
+            +1d4 Bônus #${i + 1}
+          </div>
+        `).join("");
+        trackerHTML = `
+          <div class="tracker-box">
+            <div class="tracker-left">
+              <span class="tracker-name">DADOS ACUMULADOS (MÁX. 2):</span>
+              <div class="tracker-bars">${dice}</div>
+            </div>
+          </div>
+        `;
+      } else if (state.characterClass === "Vigilante") {
+        trackerHTML = `
+          <div class="tracker-box">
+            <div class="tracker-left">
+              <span class="tracker-name">PRONTIDÃO:</span>
+              <div class="bonus-die-toggle ${state.abilityState.prontidaoUsed ? 'active' : ''}" onclick="toggleProntidao()">
+                ${state.abilityState.prontidaoUsed ? '✓ Ativada (-3 PD)' : 'Ativar (-3 PD)'}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="ability-header">
+          <div class="ribbon-flat" style="margin-bottom:0;">${info.abilityName}</div>
+        </div>
+        <div class="ability-desc">
+          ${info.description}
+        </div>
+        ${trackerHTML}
+      `;
+    }
+
+    /* --- HABILIDADES CUSTOMIZADAS --- */
+    function formatDesc(command) {
+      const editor = document.getElementById("custom-desc-editor");
+      editor.focus();
+      document.execCommand(command, false, null);
+    }
+
+    function toggleBarTextField(mode) {
+      if (mode === "normal") {
+        const checked = document.getElementById("custom-text-normal").checked;
+        document.getElementById("custom-text-normal-content").style.display = checked ? "block" : "none";
+      } else if (mode === "selected") {
+        const checked = document.getElementById("custom-text-selected").checked;
+        document.getElementById("custom-text-selected-content").style.display = checked ? "block" : "none";
+      }
+    }
+
+    function toggleEditorForm(abilityToEdit = null) {
+      const panel = document.getElementById("ability-editor-panel");
+      const heading = document.getElementById("editor-panel-heading");
+      const titleInput = document.getElementById("custom-title-input");
+      const descEditor = document.getElementById("custom-desc-editor");
+      const barNameInput = document.getElementById("custom-bar-name");
+      const barCountInput = document.getElementById("custom-bar-count");
+      const textNormalChk = document.getElementById("custom-text-normal");
+      const textNormalContent = document.getElementById("custom-text-normal-content");
+      const textSelectedChk = document.getElementById("custom-text-selected");
+      const textSelectedContent = document.getElementById("custom-text-selected-content");
+      const notesInput = document.getElementById("custom-bar-notes");
+
+      if (abilityToEdit) {
+        editingAbilityId = abilityToEdit.id;
+        heading.textContent = "Editar Habilidade";
+        titleInput.value = abilityToEdit.title || "";
+        descEditor.innerHTML = abilityToEdit.descriptionHtml || "";
+        barNameInput.value = abilityToEdit.barName || "";
+        barCountInput.value = abilityToEdit.barCount ?? 0;
+        textNormalChk.checked = Boolean(abilityToEdit.textNormal);
+        textNormalContent.value = abilityToEdit.normalText || "";
+        textSelectedChk.checked = Boolean(abilityToEdit.textSelected);
+        textSelectedContent.value = abilityToEdit.selectedText || "";
+        notesInput.value = abilityToEdit.notes || "";
+        toggleBarTextField("normal");
+        toggleBarTextField("selected");
+        panel.style.display = "flex";
+      } else {
+        const isOpen = panel.style.display !== "none";
+        if (isOpen) {
+          cancelEditorForm();
+        } else {
+          editingAbilityId = null;
+          heading.textContent = "Criar Habilidade";
+          titleInput.value = "";
+          descEditor.innerHTML = "";
+          barNameInput.value = "";
+          barCountInput.value = 3;
+          textNormalChk.checked = false;
+          textNormalContent.value = "";
+          textSelectedChk.checked = false;
+          textSelectedContent.value = "";
+          notesInput.value = "";
+          toggleBarTextField("normal");
+          toggleBarTextField("selected");
+          panel.style.display = "flex";
+        }
+      }
+    }
+
+    function cancelEditorForm() {
+      editingAbilityId = null;
+      document.getElementById("ability-editor-panel").style.display = "none";
+    }
+
+    function saveCustomAbility() {
+      const title = document.getElementById("custom-title-input").value.trim();
+      const descriptionHtml = document.getElementById("custom-desc-editor").innerHTML.trim();
+      const barName = document.getElementById("custom-bar-name").value.trim();
+      const barCount = Math.max(0, Math.min(20, parseInt(document.getElementById("custom-bar-count").value, 10) || 0));
+      const textNormal = document.getElementById("custom-text-normal").checked;
+      const normalText = document.getElementById("custom-text-normal-content").value;
+      const textSelected = document.getElementById("custom-text-selected").checked;
+      const selectedText = document.getElementById("custom-text-selected-content").value;
+      const notes = document.getElementById("custom-bar-notes").value.trim();
+
+      if (!title && !descriptionHtml && !barName && barCount === 0 && !notes) {
+        alert("Preencha pelo menos um campo da habilidade.");
+        return;
+      }
+
+      if (editingAbilityId) {
+        const existing = state.customAbilities.find(a => a.id === editingAbilityId);
+        if (existing) {
+          const prevStates = existing.barsState || [];
+          const nextBarsState = Array.from({ length: barCount }, (_, i) => Boolean(prevStates[i]));
+          existing.title = title || "Habilidade";
+          existing.descriptionHtml = descriptionHtml;
+          existing.barName = barName;
+          existing.barCount = barCount;
+          existing.textNormal = textNormal;
+          existing.normalText = normalText;
+          existing.textSelected = textSelected;
+          existing.selectedText = selectedText;
+          existing.notes = notes;
+          existing.barsState = nextBarsState;
+        }
+      } else {
+        state.customAbilities.push({
+          id: "hab_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: title || "Habilidade",
+          descriptionHtml,
+          barName,
+          barCount,
+          textNormal,
+          normalText,
+          textSelected,
+          selectedText,
+          notes,
+          barsState: Array.from({ length: barCount }, () => false)
+        });
+      }
+
+      cancelEditorForm();
+      renderCustomAbilities();
+    }
+
+    function deleteCustomAbility(abilityId) {
+      state.customAbilities = state.customAbilities.filter(a => a.id !== abilityId);
+      if (editingAbilityId === abilityId) {
+        cancelEditorForm();
+      }
+      renderCustomAbilities();
+    }
+
+    function editCustomAbility(abilityId) {
+      const found = state.customAbilities.find(a => a.id === abilityId);
+      if (found) toggleEditorForm(found);
+    }
+
+    function toggleCustomBar(abilityId, idx) {
+      const ability = state.customAbilities.find(a => a.id === abilityId);
+      if (!ability) return;
+      if (!Array.isArray(ability.barsState)) {
+        ability.barsState = Array.from({ length: ability.barCount || 0 }, () => false);
+      }
+      ability.barsState[idx] = !ability.barsState[idx];
+      renderCustomAbilities();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCustomAbilities() {
+      const container = document.getElementById("custom-abilities-list");
+      if (!state.customAbilities || state.customAbilities.length === 0) {
+        container.innerHTML = "";
+        return;
+      }
+
+      container.innerHTML = state.customAbilities.map(ab => {
+        const bars = Array.from({ length: ab.barCount || 0 }, (_, idx) => {
+          const isFilled = Boolean(ab.barsState && ab.barsState[idx]);
+          let label = "";
+          if (!isFilled && ab.textNormal) {
+            label = escapeHtml(ab.normalText || "");
+          } else if (isFilled && ab.textSelected) {
+            label = escapeHtml(ab.selectedText || "");
+          }
+          return `
+            <div class="impeto-slot ${isFilled ? 'filled' : ''}" onclick="toggleCustomBar('${ab.id}', ${idx})" title="Alternar barra ${idx + 1}">
+              ${label}
+            </div>
+          `;
+        }).join("");
+
+        const showTrackerRow = ab.barName || (ab.barCount > 0) || ab.notes;
+        const trackerHTML = showTrackerRow ? `
+          <div class="tracker-box">
+            <div class="tracker-left">
+              ${ab.barName ? `<span class="tracker-name">${escapeHtml(ab.barName)}:</span>` : ""}
+              ${ab.barCount > 0 ? `<div class="tracker-bars">${bars}</div>` : ""}
+            </div>
+            ${ab.notes ? `<span class="tracker-notes">${escapeHtml(ab.notes)}</span>` : ""}
+          </div>
+        ` : "";
+
+        return `
+          <div class="ability-card" style="margin-bottom: 14px;">
+            <div class="ability-header">
+              <div class="ribbon-flat" style="margin-bottom:0;">${escapeHtml(ab.title)}</div>
+              <div class="ability-actions">
+                <button type="button" class="btn-subtle" onclick="editCustomAbility('${ab.id}')">Editar</button>
+                <button type="button" class="btn-danger" onclick="deleteCustomAbility('${ab.id}')">Excluir</button>
+              </div>
+            </div>
+            ${ab.descriptionHtml ? `<div class="ability-desc">${ab.descriptionHtml}</div>` : ""}
+            ${trackerHTML}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPools() {
+      const attrLeft = MAX_ATTR_POINTS - getSpentAttrPoints();
+      const skillTotal = getMaxSkillPoints();
+      const skillSpent = getSpentSkillPoints();
+      const skillLeft = skillTotal - skillSpent;
+
+      const resourceTotal = getMaxResourcePoints();
+      const resourceSpent = getSpentResourcePoints();
+      const resourceLeft = resourceTotal - resourceSpent;
+
+      document.getElementById("attr-points-left").textContent = attrLeft;
+      document.getElementById("skill-points-left").textContent = skillLeft;
+      document.getElementById("skill-points-total").textContent = skillTotal;
+      document.getElementById("resource-points-left").textContent = resourceLeft;
+      document.getElementById("resource-points-total").textContent = resourceTotal;
+
+      document.getElementById("skill-points-tooltip").textContent =
+        `Mente (d${state.attributes.mente} = ${state.attributes.mente}) + (2 × Nível ${state.level} = ${2 * state.level}) = ${skillTotal} Pontos`;
+
+      document.getElementById("resource-points-tooltip").textContent =
+        `4 × Nível ${state.level} = ${resourceTotal} Pontos`;
+
+      document.getElementById("badge-attr").classList.toggle("error", attrLeft < 0);
+      document.getElementById("badge-skill").classList.toggle("error", skillLeft < 0);
+      document.getElementById("badge-resource").classList.toggle("error", resourceLeft < 0);
+    }
+
+    function renderAll() {
+      document.getElementById("char-name").value = state.name;
+      document.getElementById("class-select").value = state.characterClass;
+      document.getElementById("level-select").value = state.level;
+      document.body.setAttribute("data-class", state.characterClass);
+      renderPools();
+      renderAttributes();
+      renderSkills();
+      renderVitals();
+      renderAbility();
+      renderCustomAbilities();
+    }
+
+    function resetCharacter() {
+      state = createDefaultState();
+      cancelEditorForm();
+      renderAll();
+    }
+
+    function exportJSON() {
+      const payload = {
+        system: "Ordem Paranormal 2",
+        version: "1.6",
+        exportedAt: new Date().toISOString(),
+        character: state
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (state.name || "personagem").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_");
+      a.href = url;
+      a.download = `${safeName}_op2.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedChar = parsed.character ? parsed.character : parsed;
+
+          if (!importedChar.attributes || !importedChar.skills) {
+            alert("Arquivo JSON inválido para ficha de Ordem Paranormal 2.");
+            return;
+          }
+
+          const base = createDefaultState();
+          const importedRes = importedChar.resourceAllocation || {};
+          const pvRes = Math.max(0, parseInt(importedRes.pv, 10) || 0);
+          const pdRes = Math.max(0, parseInt(importedRes.pd, 10) || 0);
+
+          const importedCustom = Array.isArray(importedChar.customAbilities)
+            ? importedChar.customAbilities.map((ab, idx) => {
+                const count = Math.max(0, Math.min(20, parseInt(ab.barCount, 10) || 0));
+                const prevStates = Array.isArray(ab.barsState) ? ab.barsState : [];
+                return {
+                  id: ab.id || ("hab_imp_" + idx + "_" + Date.now()),
+                  title: ab.title || "Habilidade",
+                  descriptionHtml: ab.descriptionHtml || "",
+                  barName: ab.barName || "",
+                  barCount: count,
+                  textNormal: Boolean(ab.textNormal),
+                  normalText: ab.normalText || "",
+                  textSelected: Boolean(ab.textSelected),
+                  selectedText: ab.selectedText || "",
+                  notes: ab.notes || "",
+                  barsState: Array.from({ length: count }, (_, i) => Boolean(prevStates[i]))
+                };
+              })
+            : [];
+
+          state = {
+            ...base,
+            ...importedChar,
+            level: Math.min(20, Math.max(1, Number(importedChar.level) || 1)),
+            attributes: { ...base.attributes, ...importedChar.attributes },
+            skills: { ...base.skills, ...importedChar.skills },
+            resourceAllocation: { pv: pvRes, pd: pdRes },
+            abilityState: { ...base.abilityState, ...(importedChar.abilityState || {}) },
+            customAbilities: importedCustom
+          };
+
+          const maxPV = calcMaxPV();
+          const maxPD = calcMaxPD();
+          if (typeof importedChar.currentPV === "number") {
+            state.currentPV = Math.min(maxPV, Math.max(0, importedChar.currentPV));
+          } else {
+            state.currentPV = maxPV;
+          }
+          if (typeof importedChar.currentPD === "number") {
+            state.currentPD = Math.min(maxPD, Math.max(0, importedChar.currentPD));
+          } else {
+            state.currentPD = maxPD;
+          }
+
+          cancelEditorForm();
+          renderAll();
+        } catch (err) {
+          alert("Erro ao ler o arquivo JSON: " + err.message);
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    populateLevelSelect();
+    renderAll();
+  </script>
+</body>
+</html>
