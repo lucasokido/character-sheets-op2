@@ -122,3 +122,7 @@ Todo o código da aplicação está contido em um único arquivo (`index.html`),
 <p align="center">
   Se este gerador ajudou na sua mesa, considere <b>dar uma estrela ⭐ no repositório</b>!
 </p>
+
+<p align="center">
+  <img src=".github\assets\selo-licenca-ordem.png" alt="Conteúdo não-oficial de Ordem Paranormal" width="30%">
+</p>
