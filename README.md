@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://lucasokido.github.io/character-sheets-op2/"><img alt="Abrir o Gerador" src="https://img.shields.io/badge/%E2%9C%A8%20Abrir%20Gerador-d93829?style=for-the-badge&labelColor=0b0b0c"></a>
   <a href="https://github.com/lucasokido/character-sheets-op2"><img alt="Dar uma estrela no GitHub" src="https://img.shields.io/github/stars/lucasokido/character-sheets-op2?style=for-the-badge&logo=github&label=Estrela&labelColor=0b0b0c&color=529e38"></a>
-  <a href="#-como-usar-na-prática"><img alt="Guia Rápido" src="https://img.shields.io/badge/Guia%20de%20Uso-2c7bb6?style=for-the-badge&labelColor=0b0b0c"></a>
+  <a href="#como-usar-na-prática"><img alt="Guia Rápido" src="https://img.shields.io/badge/Guia%20de%20Uso-2c7bb6?style=for-the-badge&labelColor=0b0b0c"></a>
   <a href="https://github.com/lucasokido/character-sheets-op2/fork"><img alt="Fazer um Fork" src="https://img.shields.io/badge/Rode%20o%20seu-fa%C3%A7a%20um%20fork-f0b45e?style=for-the-badge&logo=github&labelColor=0b0b0c"></a>
 </p>
 
